@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+logs/
+dataset/
+snapshots/
+*.png
+!rover/print/*.png
