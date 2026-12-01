@@ -1,6 +1,6 @@
 # Dynamic Obstacle Avoidance Delivery Rover
 
-ME 5990 Edge AI & Robotics, Group 7 (Owen Moon, John Hyatt, Alex Boswell), University of Vermont, Fall 2026.
+ME 5990 Edge AI & Robotics, Group 7: Owen Moon, John Hyatt, Alex Boswell, University of Vermont, Fall 2026.
 
 A Jetson Orin Nano rover that delivers cargo to named goals on a course. It plans the shortest
 route with A*, drives it, spots obstacles with the camera, waits for moving ones (people) and
@@ -126,11 +126,8 @@ The rule-based navigator drives the robot; the Q-learning controller stays avail
 
 ## AI use
 
-The navigator, planner, perception, simulator, RL and ROS nodes were drafted with Claude (Anthropic) and then
+The navigator, planner, perception, simulator, RL and ROS nodes were drafted utilizing Claude Code and then
 reviewed, tested in simulation and tuned on the robot by the team. The flowchart above documents the
-navigator logic, as the course requires.
+navigator logic.
 
-## License
 
-MIT for Group 7's code (see `LICENSE`). The Lab 4 course files listed under "Run it on the robot" belong to the
-ME 5990 course staff and are not included.
