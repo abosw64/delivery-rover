@@ -17,3 +17,9 @@ rover/run.sh
 rover/ros_env.sh
 rover/fastdds_udp.xml
 rover/install_ros2.sh
+
+# Claude Code session files (private: may contain credentials)
+CLAUDE_HANDOFF.md
+claude_session_*.jsonl
+*.jsonl
+.claude/
