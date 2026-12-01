@@ -61,7 +61,7 @@ def random_episode(rng):
 def observe(nav, policy, bot, world, goal, t):
     "Same state computation as on the robot: QPolicy.state() with the side memory."
     obs = bot.sense(world)
-    sectors = nav.fused_sectors(obs)
+    sectors = nav.camera_sectors(obs)
     pose = bot.odom.pose
     bearing = DM.wrap_angle(math.atan2(goal[1] - pose[1], goal[0] - pose[0]) - pose[2])
     s, (l, c, r) = policy.state(sectors, bearing, pose, t)
@@ -74,7 +74,7 @@ def run(episodes, seed, alpha=0.1, gamma=0.95, eps0=0.3, eps1=0.02, q=None, verb
         eps0 = eps1 = 0.0
     rng = np.random.default_rng(seed)
     q = RL.new_table() if q is None else q
-    helper = Navigator(GridMap(W, H))            # only used for fused_sectors()
+    helper = Navigator(GridMap(W, H))            # only used for camera_sectors()
     policy = RL.QPolicy(q=q)                     # shares the table; used for state() + side memory
     curve, window = [], []
     t0 = time.time()

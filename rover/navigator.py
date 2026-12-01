@@ -14,7 +14,7 @@ States
   ARRIVED    at a delivery goal: wait for confirm() (D key) or delivery_wait seconds
   DONE / FAILED
 
-Inputs (Obs): sector distances in metres (camera free space, left -> right), sonar range (m),
+Inputs (Obs): sector distances in metres (camera free space, left -> right),
 P(blocked) from the Lab 4 classifier, a motion score, and object detections.
 Any of them may be None (sensor missing) - the navigator uses whatever it gets.
 Pure Python: the same class drives the real robot and the simulated one.
@@ -39,21 +39,18 @@ DEFAULTS = dict(
     rotate_deg=35.0,        # heading error above this -> stop and spin towards the waypoint
     wp_tol=0.12,            # m: waypoint reached
     goal_tol=0.15,          # m: goal reached
-    stop_range=0.30,        # m: sonar closer than this -> obstacle ahead
     critical_range=0.13,    # m: closer than this -> back up first
     sector_block=0.30,      # m: camera free distance in the centre below this -> obstacle ahead
     p_block=0.65,           # P(blocked) above this -> obstacle ahead (Lab 4 classifier)
     side_warn=0.40,         # m: a side closer than this pushes the robot away from it
     k_side=1.0,             # strength of that push
-    rl_stop_range=0.18,     # rl policy steers by itself, so the safety stop triggers later
-    rl_sector_block=0.18,
+    rl_sector_block=0.18,   # rl policy steers by itself, so the safety stop triggers later
     observe_time=1.0,       # s: watch an obstacle before deciding static / dynamic
     motion_thresh=0.04,     # mean motion score above this -> dynamic
-    range_std_thresh=0.03,  # m: sonar jitter above this while we stand still -> dynamic
     wait_timeout=6.0,       # s: a dynamic obstacle that stays longer is treated as static
     clear_time=0.6,         # s: path must stay clear this long before we drive again
     obstacle_radius=0.05,   # m: size of one discovered obstacle mark on the map
-    mark_range=0.60,        # m: camera sectors / sonar closer than this are put on the map
+    mark_range=0.60,        # m: camera sectors closer than this are put on the map
     half_width=0.14,        # m: half the width of the corridor the robot drives through
     stall_time=1.0,         # s: driving forward but the picture does not change -> stuck (0 = off)
     stall_motion=0.015,     # motion score below this while driving = the picture is not changing
@@ -62,9 +59,9 @@ DEFAULTS = dict(
     leave_time=0.0,         # s: >0 reverses this long after a tag delivery (tested Dec 1: more bumps in sim - off)
     pulse_deg=40.0,        # in-place turns closer than this to the target are pulsed (no overshoot)
     align_deg=12.0,        # after a (re)plan: spin until the heading error is below this, then drive
-    front_offset=0.08,      # m: robot centre -> camera / sonar
+    front_offset=0.08,      # m: robot centre -> camera
     hfov_deg=C.CAM_HFOV_DEG,
-    default_depth=0.25,     # m: obstacle distance if neither sonar nor camera gives one
+    default_depth=0.25,     # m: obstacle distance if the camera gives none
     revisit_dist=0.25,      # m: hit the same obstacle again within this distance -> skip CHECK
     escape_turn_max=2.5,    # s: maximum spin while escaping
     escape_drive=0.30,      # m: drive this far after escaping, then re-plan
@@ -88,7 +85,6 @@ DEFAULTS = dict(
 @dataclass
 class Obs:
     sectors: list = None          # metres, left -> right (None = no camera data)
-    range_m: float = None         # sonar (None = no sonar)
     p_blocked: float = None       # Lab 4 classifier (None = not running)
     motion: float = None          # 0..1 share of changed pixels (only meaningful while stopped)
     detections: list = field(default_factory=list)   # [{"label", "conf", "box": [x0, y0, x1, y1] 0..1}]
@@ -175,18 +171,9 @@ class Navigator:
     def _rl(self):
         return self.policy_name == "rl" and self.q_policy is not None
 
-    def fused_sectors(self, obs):
-        "Camera sector distances with the sonar folded into the centre sectors (sonar sees straight ahead)."
-        if obs.sectors is None:
-            if obs.range_m is None:
-                return None
-            return [1.0, obs.range_m, 1.0]
-        s = list(obs.sectors)
-        if obs.range_m is not None:
-            n = len(s)
-            for i in range(n // 3, n - n // 3) if n >= 3 else range(n):
-                s[i] = min(s[i], obs.range_m)
-        return s
+    def camera_sectors(self, obs):
+        "Copy of the camera sector distances, or None without camera data."
+        return None if obs.sectors is None else list(obs.sectors)
 
     def sector_angles(self, n):
         "(left edge, right edge) angle of each camera sector in radians, + = left."
@@ -204,25 +191,16 @@ class Navigator:
 
     def ahead_distance(self, obs):
         "Best guess of the free distance straight ahead (m) or None."
-        cands = []
-        if obs.range_m is not None:
-            cands.append(obs.range_m)
-        if obs.sectors is not None:
-            cands.append(self.corridor_distance(obs.sectors))
-        return min(cands) if cands else None
+        return self.corridor_distance(obs.sectors) if obs.sectors is not None else None
 
     def blocked_ahead(self, obs, limit=None):
         """Is something in the driving corridor closer than the stop distance?
         limit (m): only look this far (the next waypoint may come before the obstacle)."""
         rl = self._rl()
-        stop_r = self.p["rl_stop_range"] if rl else self.p["stop_range"]
         block_s = self.p["rl_sector_block"] if rl else self.p["sector_block"]
         if limit is not None:
             floor = self.p["critical_range"] + 0.05
-            stop_r = max(floor, min(stop_r, limit))
             block_s = max(floor, min(block_s, limit))
-        if obs.range_m is not None and obs.range_m < stop_r:
-            return True
         if obs.sectors is not None and self.corridor_distance(obs.sectors) < block_s:
             return True
         if obs.p_blocked is not None and obs.p_blocked > self.p["p_block"]:
@@ -247,7 +225,7 @@ class Navigator:
         "Drive towards target with the rule-based or the RL controller. Returns (lin, ang)."
         err = self._heading_error(pose, target)
         if self._rl():
-            sectors = self.fused_sectors(obs) or [self.p.get("max_view", 1.0)] * 3
+            sectors = self.camera_sectors(obs) or [self.p.get("max_view", 1.0)] * 3
             return self.q_policy.act(sectors, err, pose, self.now)
         if abs(err) > math.radians(self.p["rotate_deg"]):
             return self._turn(err)
@@ -260,7 +238,7 @@ class Navigator:
             lim = self.p["max_steer"] / ki
             self.i_err = DM.clamp(self.i_err + err * dt, -lim, lim)
         ang = DM.clamp(self.p["k_heading"] * err + ki * self.i_err, -self.p["max_steer"], self.p["max_steer"])
-        sectors = self.fused_sectors(obs)
+        sectors = self.camera_sectors(obs)
         if sectors is not None:
             left, _, right = RL.three_sectors(sectors)
             if min(left, right) < self.p["side_warn"]:
@@ -269,7 +247,7 @@ class Navigator:
         return self.p["forward"], ang
 
     def _mark_obstacle(self, pose, obs):
-        "Put what the camera sectors / sonar see close by on the map. Returns the centre of the marks."
+        "Put what the camera sectors see close by on the map. Returns the centre of the marks."
         r, near = self.p["obstacle_radius"], self.p["mark_range"]
         x, y, th = pose
         fx = x + self.p["front_offset"] * math.cos(th)
@@ -282,8 +260,6 @@ class Navigator:
                     fwd = d + r                              # mark centre just behind the surface
                     marks.append((fx + fwd * math.cos(th) - lat * math.sin(th),
                                   fy + fwd * math.sin(th) + lat * math.cos(th)))
-        if obs.range_m is not None and obs.range_m < near:
-            marks.append((fx + (obs.range_m + r) * math.cos(th), fy + (obs.range_m + r) * math.sin(th)))
         if not marks:
             d = self.p["default_depth"] + r
             marks.append((fx + d * math.cos(th), fy + d * math.sin(th)))
@@ -391,10 +367,6 @@ class Navigator:
             # only the corridor up to the waypoint must be free (a wall behind the goal is fine)
             d_wp = math.hypot(target[0] - x, target[1] - y)
             if lin > 0 and self.blocked_ahead(obs, d_wp + 0.10):
-                if obs.range_m is not None and obs.range_m < self.p["critical_range"]:
-                    self.after_backup = "AVOID"
-                    self._go("BACKUP", "too close (%.2f m)" % obs.range_m)
-                    return -self.p["forward"], 0.0
                 la = self.last_avoid
                 if la and math.hypot(la[0] - x, la[1] - y) < self.p["revisit_dist"] and now - la[2] < 8.0:
                     self._go("AVOID", "same obstacle again")
@@ -409,7 +381,7 @@ class Navigator:
 
         if st == "CHECK":
             blocked = self.blocked_ahead(obs)
-            self.samples.append((obs.range_m, obs.motion, self.dynamic_in_path(obs), blocked))
+            self.samples.append((obs.motion, self.dynamic_in_path(obs), blocked))
             if not blocked:
                 if self.clear_since is None:
                     self.clear_since = now
@@ -562,7 +534,7 @@ class Navigator:
 
     def _start_escape(self, obs):
         self.stats["escapes"] += 1
-        sectors = self.fused_sectors(obs)
+        sectors = self.camera_sectors(obs)
         if sectors is not None:
             left, _, right = RL.three_sectors(sectors)
             self.escape_dir = 1.0 if left >= right else -1.0
@@ -639,7 +611,7 @@ class Navigator:
         self._go("ARRIVED", msg or "at %s - waiting for pickup (D)" % self.goal[0])
 
     def _stalled(self, lin, obs, now):
-        """Pushing against something the camera/sonar cannot see (e.g. at a front corner):
+        """Pushing against something the camera cannot see (e.g. at a front corner):
         the wheels get power but the camera picture stays the same."""
         if self.p["stall_time"] <= 0 or lin <= 0 or obs.motion is None or self.last_cmd[0] <= 0:
             self.stall_since = None
@@ -655,18 +627,12 @@ class Navigator:
         s = self.samples
         if not s:
             return False
-        det = sum(1 for r, m, d, b in s if d) / float(len(s))
+        det = sum(1 for m, d, b in s if d) / float(len(s))
         if det > 0.3:
             return True
-        motions = [m for r, m, d, b in s if m is not None]
+        motions = [m for m, d, b in s if m is not None]
         if motions and sum(motions) / len(motions) > self.p["motion_thresh"]:
             return True
-        ranges = [r for r, m, d, b in s if r is not None]
-        if len(ranges) >= 3:
-            mean = sum(ranges) / len(ranges)
-            std = math.sqrt(sum((r - mean) ** 2 for r in ranges) / len(ranges))
-            if std > self.p["range_std_thresh"]:
-                return True
         return False
 
     # ---------------- for the live view / logs ----------------

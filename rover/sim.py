@@ -4,7 +4,7 @@
   World      arena + rectangular boxes + moving discs ("people") that walk back and forth
   SimRobot   differential drive with the SAME motor model as the real robot (drive_model.py),
              unknown wheel slip (so dead reckoning drifts like on the real robot), and simulated
-             sensors: camera free-space sectors, HC-SR04 sonar, motion score, "person" detections
+             sensors: camera free-space sectors, motion score, "person" detections
   make_scenario(seed, ...)   course map + random unknown boxes on the route + optional crossing person
   run_episode(scenario, ...) drives the real Navigator through a scenario and returns metrics
 
@@ -29,7 +29,7 @@ from planner import GridMap, Planner, path_length
 from navigator import Navigator, Obs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FRONT_OFFSET = 0.08          # m from the robot centre to the camera / sonar
+FRONT_OFFSET = 0.08          # m from the robot centre to the camera
 TAIL_OFFSET, TAIL_RADIUS = 0.12, 0.09   # rear of the robot: circle centred 12 cm behind the axle (reaches ~21 cm)
 
 
@@ -185,7 +185,7 @@ class SimRobot:
     def _front(self):
         return (self.x + FRONT_OFFSET * math.cos(self.th), self.y + FRONT_OFFSET * math.sin(self.th))
 
-    def sense(self, world, n_sectors=None, with_sonar=False, with_camera=True):
+    def sense(self, world, n_sectors=None, with_camera=True):
         n = n_sectors or C.N_SECTORS
         fx, fy = self._front()
         obs = Obs()
@@ -199,10 +199,6 @@ class SimRobot:
             d = d.reshape(n, per).min(axis=1)
             d = d + self.rng.normal(0.0, 0.02, n) * d
             obs.sectors = [float(min(C.MAX_VIEW_M, max(self.cam_min, v))) for v in d]
-        if with_sonar:
-            rel = np.radians([-7.5, 0.0, 7.5])
-            r = float(world.raycast(fx, fy, self.th + rel, 2.0).min())
-            obs.range_m = max(0.02, r + self.rng.normal(0.0, 0.01))
         # motion score: ego-motion makes everything "move"; when stopped only real movers count
         moving_seen = False
         dets = []
@@ -328,7 +324,7 @@ def build_world(scn):
 
 
 def run_episode(scn, policy="rule", q_policy=None, params=None, max_time=120.0, dt=0.1,
-                with_sonar=False, with_camera=True, verbose=False, seed=None, gyro=True, delay_steps=2):
+                with_camera=True, verbose=False, seed=None, gyro=True, delay_steps=2):
     rng = np.random.default_rng(scn["seed"] + 1000 if seed is None else seed)
     world = build_world(scn)
     bot = SimRobot(scn["start"], rng)
@@ -345,7 +341,7 @@ def run_episode(scn, policy="rule", q_policy=None, params=None, max_time=120.0, 
     poses = []                       # the camera heading arrives ~0.2 s late on the robot (Dec 1 overshoot)
     min_clear = float("inf")
     while t < max_time and nav.state not in ("DONE", "FAILED"):
-        obs = bot.sense(world, with_sonar=with_sonar, with_camera=with_camera)
+        obs = bot.sense(world, with_camera=with_camera)
         poses.append(bot.odom.pose)
         seen_pose = poses[max(0, len(poses) - 1 - delay_steps)]
         lin, ang = nav.step(seen_pose, obs, t)

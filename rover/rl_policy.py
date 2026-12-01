@@ -2,7 +2,7 @@
 """rl_policy.py - the Q-learning local controller (Module 5: value-based RL in simulation).
 
 State, 4 x 4 x 4 x 7 x 2 x 2 = 1792 discrete states:
-  free distance LEFT / CENTRE / RIGHT    camera (+ sonar), each binned: < 0.20 / < 0.35 / < 0.60 m / farther
+  free distance LEFT / CENTRE / RIGHT    camera, each binned: < 0.20 / < 0.35 / < 0.60 m / farther
   bearing to the next waypoint           7 bins: hard right ... straight ... hard left
   something right BESIDE the robot       left side yes/no, right side yes/no
                                          (SideMemory: obstacles the camera saw in the last few seconds,

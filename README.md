@@ -24,8 +24,7 @@ camera_node --/image_raw--> perception_node --/obstacles--> nav_node --/cmd_vel-
   in 9 vertical strips of the image, in metres (camera height and tilt turn image rows into distances).
   It also runs a **visual gyro**, which measures turning from the shift between frames, and a motion score.
 * **odometry** (`drive_model.py`): speed comes from wheel power plus the Lab 4 calibration
-  (27.94 cm/s, 210 °/s). Heading comes from the visual gyro. The robot has no encoders, so without
-  the gyro the pose drifts badly: in simulation (before tag docking), delivery success dropped from 92.5 % to 22.5 %.
+  (27.94 cm/s, 210 °/s). Heading comes from the visual gyro, because the robot has no wheel encoders.
 * **planner** (`planner.py`): occupancy grid built from `maps/course.json`, then 8-connected A*
   and line-of-sight pruning to get the shortest path as a few waypoints.
 * **navigator** (`navigator.py`): the state machine below. The same code drives the real robot and the simulator.
@@ -70,9 +69,6 @@ from an accurate spot. If the tag isn't in view at the goal, the robot turns in 
    (`facing_deg` 180 = facing back toward the start), and list each screen/box under `obstacles`.
    A `home` goal with a tag makes the robot dock at home too, which corrects its position at the end.
 
-In simulation, tag docking raises delivery within 15 cm of the drop-off point from 25 % to 77.5 %
-(see `docs/RESULTS.md`).
-
 ## Run it on the robot
 
 Copy the `rover/` folder to the Jetson as `~/delivery_rover`, then:
@@ -106,10 +102,8 @@ python evaluate.py --n 40 --out ../docs/RESULTS.md
 python train_rl.py                                # Q-learning, ~2 min
 ```
 
-Current results are in [docs/RESULTS.md](docs/RESULTS.md). With tag docking, the rule-based controller delivers in 85 % of
-static runs and 75 % of runs with a person crossing (40 runs each). The Q-learning controller was much weaker (about 10 %, measured before the motor-curve and tag changes):
-the camera only sees ±34°, so a purely reactive policy cannot handle obstacles beside the robot.
-It stays available as `--policy rl` as an experiment.
+Results, including runs without tags and with the Q-learning controller, are in [docs/RESULTS.md](docs/RESULTS.md).
+The rule-based navigator drives the robot; the Q-learning controller stays available as `--policy rl` as an experiment.
 
 ## Files
 
