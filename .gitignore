@@ -5,3 +5,15 @@ dataset/
 snapshots/
 *.png
 !rover/print/*.png
+
+# ME 5990 course files (not ours to publish): copy them from the course's lab4p2.zip
+rover/camera_node.py
+rover/robot_lib.py
+rover/ros_lib.py
+rover/ml_lib.py
+rover/teleop_node.py
+rover/train_model.py
+rover/run.sh
+rover/ros_env.sh
+rover/fastdds_udp.xml
+rover/install_ros2.sh

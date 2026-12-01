@@ -71,6 +71,11 @@ from an accurate spot. If the tag isn't in view at the goal, the robot turns in 
 
 ## Run it on the robot
 
+The robot code needs 10 files from the ME 5990 Lab 4 Part 2 materials (`lab4p2.zip`), which are not ours to publish:
+`camera_node.py`, `robot_lib.py`, `ros_lib.py`, `ml_lib.py`, `teleop_node.py`, `train_model.py`, `run.sh`, `ros_env.sh`,
+`fastdds_udp.xml`, `install_ros2.sh`. Copy them from `lab4p2/` into `rover/` (replace nothing else; our `motor_node.py`
+is an adapted version). The simulator does not need them.
+
 Copy the `rover/` folder to the Jetson as `~/delivery_rover`, then:
 
 ```bash
@@ -117,7 +122,7 @@ The rule-based navigator drives the robot; the Q-learning controller stays avail
 | `fov_calibrate.py` | measures the camera's field of view by spinning one turn (and checks the gyro sign) |
 | `trim_calibrate.py`, `straight_test.py` | motor trim and straight-line heading-hold tests along a strip of red tape |
 | `maps/course.json`, `print/` | our kitchen course, and the printable/screen tags |
-| `camera_node.py`, `robot_lib.py`, `ros_lib.py`, `ml_lib.py`, `teleop_node.py`, `train_model.py`, `run.sh`, `ros_env.sh`, `fastdds_udp.xml`, `install_ros2.sh` | ME 5990 Lab 4 course files (unchanged, `motor_node.py` adapted) |
+| `motor_node.py` | motor driver node, adapted from the ME 5990 Lab 4 course file |
 
 ## AI use
 
@@ -127,4 +132,5 @@ navigator logic, as the course requires.
 
 ## License
 
-MIT for Group 7's code (see `LICENSE`). The course files listed above belong to the ME 5990 course staff.
+MIT for Group 7's code (see `LICENSE`). The Lab 4 course files listed under "Run it on the robot" belong to the
+ME 5990 course staff and are not included.

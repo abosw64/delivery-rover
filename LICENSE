@@ -20,6 +20,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Files from the ME 5990 Lab 4 course materials (camera_node.py, robot_lib.py,
-ros_lib.py, ml_lib.py, teleop_node.py, train_model.py, run.sh, ros_env.sh,
-fastdds_udp.xml, install_ros2.sh) are not covered by this license.
+The ME 5990 Lab 4 course files the robot code needs (camera_node.py,
+robot_lib.py, ros_lib.py, ml_lib.py, teleop_node.py, train_model.py, run.sh,
+ros_env.sh, fastdds_udp.xml, install_ros2.sh) are not included in this
+repository and are not covered by this license.
