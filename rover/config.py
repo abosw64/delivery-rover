@@ -50,7 +50,8 @@ DELIVERY_WAIT_S = 10.0         # at a goal: wait for D key (cargo taken) or this
 # Print tag36h11 ID 0, tape it UPRIGHT and LOW (about lens height) on the front of the drop-off box,
 # facing the way the robot arrives. In maps/course.json give the goal as the TAG position + facing.
 TAG_SIZE_CM = 10.2     # side of the BLACK square (not the white border): 4 in on the tablet (Dec 1 course)
-TAG_SIZES_CM = {0: 10.2, 1: 12.7}   # per tag ID, overrides TAG_SIZE_CM: A = 4 in, home = 5 in (Dec 1 course)
+TAG_SIZES_CM = {0: 11.9, 1: 11.9}   # per tag ID, overrides TAG_SIZE_CM. Dec 5: black square 4.7 in tall (5 in wide) on both
+                                    # screens; the vertical edges set the distance.
 DOCK_STOP_M = 0.40     # stop when the camera is this far from the tag
 DOCK_RANGE_M = 1.5     # start steering by the tag once it is seen and the goal is this close
 LOG_DIR = "logs"

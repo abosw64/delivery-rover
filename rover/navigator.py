@@ -72,12 +72,13 @@ DEFAULTS = dict(
     dock_tol=0.05,          # m: close enough to dock_stop
     dock_range=C.DOCK_RANGE_M,  # m: switch to tag steering once the tag is seen and the goal is this close
     k_dock=1.5,             # steering gain on the tag bearing
-    dock_box=0.35,          # m: while docking, anything this close to the tag is the drop-off box itself
+    dock_box=0.55,          # m: while docking, anything this close to the tag is the drop-off box itself (Dec 5:
+                            #    0.55 so the converging corner tape is not "in the way"; 30/30 vs 27/30 in sim)
     dock_frames=3,          # tag must be seen in this many control steps in a row before docking starts
     dock_lost=1.5,          # s: tag not seen this long while docking -> search for it
     search_step=0.15,       # s: one SMALL spin step while searching (~15-20 deg), then stop and look
     search_look=0.6,        # s: hold still after each step so the picture is sharp (blur hides the tag)
-    search_steps=24,        # about one full turn, then give up and stop where we are
+    search_steps=60,        # safety cap: SEARCH ends after a measured full turn (usually 20-50 steps)
     tag_goal_tol=0.35,      # m: tag goals: this close to the lining-up point is enough - the tag guides the rest
 )
 
@@ -126,6 +127,7 @@ class Navigator:
         self.tag_streak = 0           # consecutive steps with the tag in view (FOLLOW)
         self.spin_ref, self.spin_accum, self.last_th = None, 0.0, None   # spin guard
         self.search_i, self.search_dir = 0, 1.0
+        self.search_turned, self.search_last = 0.0, None
         self.turn_tick = 0
         self.pose_fix = None          # (x, y) from the tag: the owner of the odometry applies and clears it
         self.confirmed = False
@@ -163,6 +165,8 @@ class Navigator:
             self.log("%-7s -> %-7s %s" % (self.state, state, msg))
             if state == "FOLLOW":
                 self.aligning = True          # face the waypoint before driving off
+        if state == "SEARCH":
+            self.search_turned, self.search_last = 0.0, None   # measured turn while searching
         self.state, self.msg, self.t_state = state, msg, self.now
         self.samples = []
         self.clear_since = None
@@ -476,7 +480,13 @@ class Navigator:
                 # off to the side: aim at a point on the tag's straight-ahead line first
                 lead = max(self.p["dock_stop"] + 0.10, 0.7 * d)
                 target = (tg["xy"][0] + lead * math.cos(tg["facing"]), tg["xy"][1] + lead * math.sin(tg["facing"]))
-                err = DM.wrap_angle(math.atan2(target[1] - cam[1], target[0] - cam[0]) - th)
+                # but never turn so far that the tag leaves the picture (Dec 5 course: tags in the corners,
+                # approached ~40 deg off-axis -> the robot turned the tag out of view and looped)
+                to_tag = math.atan2(-rel[1], -rel[0])
+                lim = math.radians(C.CAM_HFOV_DEG / 2 - 10)
+                aim = to_tag + DM.clamp(DM.wrap_angle(math.atan2(target[1] - cam[1], target[0] - cam[0]) - to_tag),
+                                        -lim, lim)
+                err = DM.wrap_angle(aim - th)
             else:
                 err = seen[1] if seen is not None else DM.wrap_angle(
                     math.atan2(-rel[1], -rel[0]) - th)    # final approach: straight at the tag
@@ -502,7 +512,13 @@ class Navigator:
                 return 0.0, 0.0
             step, look = self.p["search_step"], self.p["search_look"]
             k = int(dt_state // (step + look))
-            if k >= self.p["search_steps"]:
+            # stop after a MEASURED full turn (Dec 5: on a grippier floor 24 steps only turned ~170 deg,
+            # so the home tag behind the robot was never seen); the step count is only a safety cap
+            th = pose[2]
+            if self.search_last is not None:
+                self.search_turned += abs(DM.wrap_angle(th - self.search_last))
+            self.search_last = th
+            if self.search_turned >= 2 * math.pi + math.radians(20) or k >= self.p["search_steps"]:
                 self._arrive("no tag found - stopped at the estimated goal")
                 return 0.0, 0.0
             if dt_state - k * (step + look) < step:
