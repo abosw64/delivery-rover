@@ -58,11 +58,11 @@ Each delivery goal is a box with an AprilTag on its front (docking approach and 
 John Hyatt's `delivery_bot`). The robot plans to a point 0.8 m in front of the tag. On the final leg it
 switches to steering by the tag, swinging onto the tag's straight-ahead line if it arrives from the side,
 and stops 0.40 m from it. Every sighting corrects the dead-reckoning position, so the trip home starts
-from an accurate spot. If the tag isn't in view at the goal, the robot turns in 25° steps looking for it.
+from an accurate spot. If the tag isn't in view at the goal, the robot turns in small steps, looking after each one, until it has made a full turn.
 
 1. Show `rover/print/tag36h11_id0.png` (goal A) and `tag36h11_id1.png` (home) full-screen on a tablet or
    laptop, or print them. Measure each **black square** and put the sizes in `TAG_SIZES_CM` in `config.py`
-   (our course: A = 4 in = 10.2 cm, home = 5 in = 12.7 cm). Keep the white border.
+   (our course: both 4.7 in = 11.9 cm, measured on the vertical edges). Keep the white border.
 2. Keep each tag upright and **low**: its top edge must stay under ~15 cm, or it leaves the camera's view at the
    0.40 m docking stop. On a screen, put the tag at the bottom of the screen and keep the screen near vertical.
 3. In `maps/course.json`, give each goal as `{"tag": [x, y] of the tag face, "facing_deg": ..., "id": ...}`
@@ -121,7 +121,7 @@ The rule-based navigator drives the robot; the Q-learning controller stays avail
 | `sim.py`, `evaluate.py`, `train_rl.py`, `rl_policy.py` | simulation, metrics, Q-learning |
 | `fov_calibrate.py` | measures the camera's field of view by spinning one turn (and checks the gyro sign) |
 | `trim_calibrate.py`, `straight_test.py` | motor trim and straight-line heading-hold tests along a strip of red tape |
-| `maps/course.json`, `print/` | our kitchen course, and the printable/screen tags |
+| `maps/course.json`, `maps/kitchen.json`, `print/` | our demo course (126.5 x 81 in, tags on opposite corners), the earlier kitchen course, and the printable/screen tags |
 | `motor_node.py` | motor driver node, adapted from the ME 5990 Lab 4 course file |
 
 ## AI use
