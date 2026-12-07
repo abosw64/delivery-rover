@@ -11,11 +11,11 @@ Developed by Owen Moon, John Hyatt and Alex Boswell as the final project for
 ME/EE 5990: Edge AI and Robotics, University of Vermont, Fall 2026.
 Instructor: Dr. Alireza Fath.
 
-| Member | Main role | Link |
-|---|---|---|
-| Owen Moon | TODO: role | [LinkedIn](https://www.linkedin.com/in/owen-moon-066739275/) |
-| John Hyatt | TODO: role | [LinkedIn](https://www.linkedin.com/in/john-hyatt-097b2b389/) |
-| Alex Boswell | TODO: role | [LinkedIn](https://www.linkedin.com/in/alex-boswell/) · [GitHub](https://github.com/abosw64) |
+| Member | Link |
+|---|---|
+| Owen Moon | [LinkedIn](https://www.linkedin.com/in/owen-moon-066739275/) |
+| John Hyatt | [LinkedIn](https://www.linkedin.com/in/john-hyatt-097b2b389/) |
+| Alex Boswell | [LinkedIn](https://www.linkedin.com/in/alex-boswell/) · [GitHub](https://github.com/abosw64) |
 
 ## Table of contents
 1. [Overview and motivation](#overview-and-motivation)
