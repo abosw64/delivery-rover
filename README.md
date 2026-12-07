@@ -13,9 +13,9 @@ Instructor: Dr. Alireza Fath.
 
 | Member | Main role | Link |
 |---|---|---|
-| Owen Moon | TODO: role | TODO |
-| John Hyatt | TODO: role (e.g. AprilTag detection and docking, `delivery_bot` prototype) | TODO |
-| Alex Boswell | TODO: role (e.g. navigation, ROS 2 integration, simulation, documentation) | [abosw64](https://github.com/abosw64) |
+| Owen Moon | TODO: role | [LinkedIn](https://www.linkedin.com/in/owen-moon-066739275/) |
+| John Hyatt | TODO: role | [LinkedIn](https://www.linkedin.com/in/john-hyatt-097b2b389/) |
+| Alex Boswell | TODO: role | [LinkedIn](https://www.linkedin.com/in/alex-boswell/) · [GitHub](https://github.com/abosw64) |
 
 ## Table of contents
 1. [Overview and motivation](#overview-and-motivation)
@@ -70,7 +70,7 @@ Everything runs on the Jetson Orin Nano in real time (15 FPS, about 35 ms per fr
 | <img src="docs/media/real_docking.gif" width="230" alt="Rover lines up with the tag and stops in front of it"> | <img src="docs/media/sim_static.gif" width="300" alt="Top-down simulation, rover re-plans around orange boxes"> | <img src="docs/media/sim_person.gif" width="300" alt="Top-down simulation, a purple person crosses the route"> |
 | The rover switches to steering by the tag in the last metre and stops 0.40 m from it. | Orange: boxes not on the map. Dashed blue: current A* plan. Green: driven path. | Purple: a person walking across the route. The state name shows WAIT while the robot lets it pass. |
 
-**Full demo video:** TODO: add the unlisted YouTube / Stream link.
+**Full demo videos:** [run 1](https://youtube.com/shorts/KAG7LjgDY5g) · [run 2](https://youtube.com/shorts/DIVtwrXvxZ8) (YouTube Shorts).
 
 ## System architecture
 
@@ -129,13 +129,14 @@ flowchart TD
 | Part | Qty | Source | Notes |
 |---|---|---|---|
 | NVIDIA Jetson Orin Nano Super Developer Kit | 1 | course kit | 7 W power mode |
-| microSD card, 128 GB | 1 | course kit | JetPack 7 image |
+| microSD card, 128 GB | 1 | course kit | JetPack 7.2.1 image |
 | L298N dual H-bridge motor driver | 1 | course kit | |
 | TT gear motor with wheel | 2 | course kit | differential drive, no encoders |
 | Rear swivel cart caster | 1 | added | replaced the kit ball caster |
 | Lenovo FHD USB webcam | 1 | added | replaced the Arducam CSI camera (see Limitations) |
 | USB power bank (Jetson) + motor battery pack | 1 + 1 | course kit | power bank mounted at the rear for balance |
-| 3D-printed chassis | 1 | TODO: course kit or printed by us? | TODO: link the STL/CAD files (e.g. `hardware/`) |
+| 3D-printed lower chassis (motor and caster mount) | 1 | printed | [`hardware/cad/chassis.stl`](hardware/cad/chassis.stl) |
+| 3D-printed upper deck (Jetson and camera mount) | 1 | printed | [`hardware/cad/upper_structure.stl`](hardware/cad/upper_structure.stl) |
 | Jumper wires, breadboard, tape | | course kit | |
 | AprilTags (tag36h11 ID 0 and 1) | 2 | `rover/print/` | shown on a screen or printed, 11.9 cm black square |
 
@@ -145,6 +146,11 @@ Grounds of the Jetson and the motor battery are joined. The webcam goes into any
 
 **Camera mounting.** The lens is 11.7 cm above the floor and tilted 20.8° down. These two numbers turn image rows
 into distances, so re-measure them (`CAM_HEIGHT_M`, `CAM_TILT_DEG` in `rover/config.py`) if you change the mount.
+
+<p align="center">
+  <img src="docs/media/cad_preview.png" width="700" alt="Rendered previews of the two STL files">
+  <br><em>The two 3D-printed parts (STL files in <code>hardware/cad/</code>). The yellow lower chassis holds the motors; the deck carries the Jetson and the webcam.</em>
+</p>
 
 **Course.** Any flat floor with a taped rectangle. We used a 1.83 x 1.49 m kitchen course (below) and a
 3.21 x 2.06 m course (`rover/maps/course.json`). Drop-offs are AprilTags shown on a tablet or printed on card.
@@ -158,13 +164,13 @@ into distances, so re-measure them (`CAM_HEIGHT_M`, `CAM_TILT_DEG` in `rover/con
 
 | Library / framework | Version | Purpose in this project |
 |---|---|---|
-| JetPack (L4T) | 7 (L4T R39.2.1) | Jetson OS, CUDA, drivers |
+| JetPack (L4T) | 7.2.1 (L4T R39.2.1) | Jetson OS, CUDA, drivers |
 | Ubuntu | 24.04 | operating system (from JetPack) |
-| Python | 3.12 (Jetson), 3.11 (laptop sim) | all code |
-| ROS 2 | Jazzy | node communication (`rclpy`, `std_msgs`, `sensor_msgs`, `geometry_msgs`, `std_srvs`) |
-| OpenCV | 5.1 (Jetson), ≥ 4.8 elsewhere | camera capture, floor segmentation (`calcBackProject`), visual gyro (`phaseCorrelate`), AprilTag detection (`cv2.aruco`) |
-| NumPy | TODO: version on the Jetson | arrays, occupancy grid, Q-table |
-| Jetson.GPIO | TODO: version on the Jetson | motor driver pins |
+| Python | 3.12.3 (Jetson), 3.11 (laptop sim) | all code |
+| ROS 2 | Jazzy (rclpy 7.1.12) | node communication (`rclpy`, `std_msgs`, `sensor_msgs`, `geometry_msgs`, `std_srvs`) |
+| OpenCV | 5.1.0 (Jetson), ≥ 4.8 elsewhere | camera capture, floor segmentation (`calcBackProject`), visual gyro (`phaseCorrelate`), AprilTag detection (`cv2.aruco`) |
+| NumPy | 1.26.4 | arrays, occupancy grid, Q-table |
+| Jetson.GPIO | 2.1.13 | motor driver pins |
 | matplotlib, Pillow | ≥ 3.8, ≥ 10.0 (laptop only) | README figures and GIFs (`scripts/make_figures.py`) |
 
 The pip-installable packages are in [`requirements.txt`](requirements.txt) (robot and simulator) and
@@ -174,7 +180,7 @@ the Q-table (`rover/models/q_table.npz`, 37 kB), is in the repository.
 
 ## Installation
 
-### On the Jetson (fresh JetPack 7)
+### On the Jetson (fresh JetPack 7.2.1)
 
 ```bash
 # 1. ROS 2 Jazzy (Ubuntu 24.04). The ME 5990 lab script install_ros2.sh does the same.
@@ -325,7 +331,24 @@ approach), PI heading control (worse in simulation), an edge-of-map filter and a
 **Milestone 1 success criterion:** *the robot navigates an obstacle course and delivers its cargo without
 crashing*, taking the shortest route (Milestone 3 goal).
 
-**Real robot.** TODO: add the trial results of the final course (date, N runs, delivered, returned home, collisions).
+**Real robot, final course** (3.21 x 2.06 m, `rover/maps/course.json`, 2 to 3 unmapped obstacles, mission start → A → home).
+All 12 logged missions from Dec 5 and Dec 7 are counted; per-run details are in
+[docs/real_runs/SUMMARY.md](docs/real_runs/SUMMARY.md) and the raw logs are next to it.
+
+| Metric | Result |
+|---|---|
+| Delivered at goal A (docked on the tag) | **7 of 12** runs (7 of 10 not stopped early by the operator) |
+| Full round trip, A then home | **4 of 12** runs |
+| Time to A (median, 7 deliveries) | 27 s (17 to 74 s) |
+| Time for the round trip (median, 4 runs) | 78 s (58 to 101 s) |
+| Runs ending with "no path found" | 3 of 12 (each after 15 avoid events had blocked the map) |
+| Runs with at least one back-up (camera picture froze while driving = robot stuck against something) | 10 of 10 that left the start |
+
+<p align="center">
+  <img src="docs/media/real_paths.png" width="750" alt="Estimated paths of the four completed real missions">
+  <br><em>The four completed round trips, as estimated by the robot itself (visual gyro + motor model). Wiggles are re-plans around obstacles and tag searches.</em>
+</p>
+
 Earlier results on the 1.83 x 1.49 m kitchen course (Dec 1):
 
 | Run | Delivered at A | Back home | What limited it |
@@ -357,9 +380,11 @@ Earlier results on the 1.83 x 1.49 m kitchen course (Dec 1):
 | person crossing | rule-based, no tags | 37.5 % | 20.0 % | 82 % | 21.0 |
 | person crossing | Q-learning + tag docking | 35.0 % | 27.5 % | 68 % | 30.1 |
 
-Against the criterion: the rule-based navigator with tags delivers without a collision in most static runs
-(95 % collision-free) and its paths are 87 % as short as the optimum. A crossing person is the hard case:
-22 % of those runs have at least one bump.
+**Against the Milestone 1 criterion.** *Delivering* works: the robot reached and docked at A in 7 of 12 real
+runs and completed the full round trip in 4. *Without crashing* is only partly met: in every real run that got
+going the robot got stuck against an obstacle or the tape at least once and had to back up; in simulation 95 % of
+static runs are collision-free, but a crossing person causes a bump in 22 % of runs. *Shortest route:* simulated
+paths are 87 % as short as the A* optimum on the true map.
 
 ## Limitations, ethics and future work
 
@@ -407,9 +432,11 @@ delivery-rover/
 │   ├── fov_calibrate.py, trim_calibrate.py, straight_test.py   calibration tools
 │   ├── maps/                 course maps (course.json, kitchen.json)
 │   └── print/                AprilTag images for the drop-offs
-├── scripts/make_figures.py   regenerates the figures in docs/media/
+├── hardware/cad/             STL files of the 3D-printed chassis and upper deck
+├── scripts/make_figures.py   regenerates the figures in docs/media/ and docs/real_runs/SUMMARY.md
 └── docs/
     ├── RESULTS.md            simulation results table
+    ├── real_runs/            nav_node logs of the real missions + SUMMARY.md
     └── media/                GIFs, photos and figures used in this README
 ```
 
@@ -432,9 +459,8 @@ delivery-rover/
 
 * **Claude Code (Anthropic)** drafted most of the navigator, planner, perception, simulator, RL and ROS node code, the
   figure script and this README. The team reviewed it, tested every change in simulation, and tuned it on the robot.
-* TODO: list any other tools the team used (e.g. GitHub Copilot or ChatGPT for debugging, as planned in Milestone 1).
 * **Flowcharts of AI-assisted code:** the navigator state machine ([System architecture](#system-architecture)) and the
-  node block diagram ([docs/media/architecture.png](docs/media/architecture.png)). TODO: link any other flowcharts submitted since Milestone 2.
+  node block diagram ([docs/media/architecture.png](docs/media/architecture.png)).
 
 ## License
 
