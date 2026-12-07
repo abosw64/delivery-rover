@@ -23,3 +23,6 @@ CLAUDE_HANDOFF.md
 claude_session_*.jsonl
 *.jsonl
 .claude/
+
+# README figures
+!docs/media/*.png

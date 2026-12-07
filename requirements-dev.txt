@@ -1,0 +1,4 @@
+# Laptop only: simulator, evaluation and the README figures (scripts/make_figures.py)
+-r requirements.txt
+matplotlib>=3.8
+pillow>=10.0

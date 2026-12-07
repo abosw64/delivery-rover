@@ -1,0 +1,6 @@
+# Python packages for the rover code (rover/) and the simulator.
+# On the Jetson these come with the ME 5990 "edgeai" virtual environment; ROS 2 Jazzy (rclpy,
+# std_msgs, sensor_msgs, geometry_msgs, std_srvs) is installed with apt, not pip (see README, Installation).
+numpy>=1.26
+opencv-python>=4.8        # needs the aruco module (AprilTag 36h11); the Jetson uses OpenCV 5.1
+Jetson.GPIO>=2.1; platform_machine == "aarch64"    # motor pins (Jetson only)
