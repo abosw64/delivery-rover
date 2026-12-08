@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""bringup.py - start the rover's ROS 2 nodes (Terminal 1). Leave it running.
+"""bringup.py - start the rover's ROS 2 nodes (Terminal 1). Leave it running
 
   ./run.sh bringup.py              camera_node + motor_node + perception_node + view_node
   ./run.sh bringup.py --no-motors  camera + perception only (wheels never move)
