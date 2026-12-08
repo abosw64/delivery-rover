@@ -118,9 +118,10 @@ flowchart TD
 ## Hardware
 
 <p align="center">
-  <img src="docs/media/robot_side.jpg" width="380" alt="Side view of the rover">
-  <img src="docs/media/robot_front.jpg" width="210" alt="Front view with the webcam">
-  <img src="docs/media/robot_top.jpg" width="210" alt="Top view">
+  <img src="docs/media/robot_side1.jpeg" width="380" alt="Side view of the rover">
+  <img src="docs/media/robot_side2.jpeg" width="380" alt="Side view of the rover">
+  <img src="docs/media/robot_front.jpeg" width="210" alt="Front view with the webcam">
+  <img src="docs/media/robot_top.jpeg" width="210" alt="Top view">
   <br><em>The rover after the Dec 1 rebuild: Jetson Orin Nano on a 3D-printed chassis, Lenovo webcam on the front, rear swivel caster.</em>
 </p>
 
