@@ -13,9 +13,9 @@ Instructor: Dr. Alireza Fath.
 
 | Member | Main role | Link |
 |---|---|---|
-| Owen Moon | Training, electronics, ROS 2 integration | [LinkedIn](https://www.linkedin.com/in/owen-moon-066739275/) |
-| John Hyatt | Mechanical design, documentation | [LinkedIn](https://www.linkedin.com/in/john-hyatt-097b2b389/) |
-| Alex Boswell | Perception, training | [LinkedIn](https://www.linkedin.com/in/alex-boswell/) · [GitHub](https://github.com/abosw64) |
+| Owen Moon | Electronics, ROS 2 integration | [LinkedIn](https://www.linkedin.com/in/owen-moon-066739275/) |
+| John Hyatt | Mechanical design, AprilTag docking prototype, documentation | [LinkedIn](https://www.linkedin.com/in/john-hyatt-097b2b389/) |
+| Alex Boswell | Perception, RL training (Q-learning in simulation) | [LinkedIn](https://www.linkedin.com/in/alex-boswell/) · [GitHub](https://github.com/abosw64) |
 
 ## Table of contents
 1. [Overview and motivation](#overview-and-motivation)
